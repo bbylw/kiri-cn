@@ -1,39 +1,75 @@
 ---
 title: 构建
-description: 使用 BuildKit 在 Kiri 中构建镜像。
+description: 使用 BuildKit 与 Kiri Forge 在 Kiri 中构建镜像。
 ---
 
 # 构建
 
-Kiri 支持通过 Docker BuildKit 执行 `docker build` 与 `docker buildx build`，并将构建结果加载到 Kiri 的镜像存储中。
+Kiri 支持两种构建方式：通过 BuildKit 执行 `docker build` / `docker buildx build`，以及 Kiri 自研的构建引擎 **Kiri Forge**（0.3.0 起随 Kiri 提供，`kiri build` 默认使用它）。
 
-## 基本用法
+## BuildKit：`docker build` 与 `buildx build`
 
 ```bash
-# 在当前目录构建
 docker build -t myapp:latest .
-
-# 使用 buildx
 docker buildx build -t myapp:latest .
 ```
 
-构建请求由 Kiri 管理的 BuildKit 组件执行；在空闲时相关组件可停止以节省资源，首次使用时可能按需准备构建环境。
+- 构建在 Kiri 管理的 BuildKit 组件中执行（buildx 的 docker-container driver），空闲时会停止以节省资源。
+- 可用 `--platform` 一次构建一个平台；在 Apple silicon 上，amd64 的构建步骤也可通过 Rosetta 执行。
+- `kiri build-with docker|kiri` 只决定普通 `docker build` 使用哪个引擎的 BuildKit（其他引擎的，或 Kiri 的），不会启用 Forge。
 
-## 与其他引擎共存
+## Kiri Forge：`kiri build`
 
-- 在 macOS 上若同时安装 Docker Desktop，Kiri 可让你选择普通 `docker build` 默认使用哪个构建器。
-- 可通过 `kiri build-with docker|kiri` 或 **Settings → Builds** 更改偏好。
-- 这不会影响显式指定上下文或通过其他工具链发起的构建，具体以配置为准。
+Forge 是 Kiri 自带的构建引擎，直接在 Kiri 引擎内构建、就地读取目录，不使用 BuildKit。它本身是一个独立库：[kiri-forge](https://github.com/libracoder/kiri-forge)。
+
+```bash
+kiri build -t myapp .
+kfg --help    # Forge 自己的命令行，0.3.0 起也在 PATH 中
+```
+
+- 0.3.0 起 `kiri build` 默认由 Forge 执行；普通 `docker build` 仍走 BuildKit。
+- 根据官方数据，相比 BuildKit：首次构建最高快 **23 倍**，改动一个文件后最高快 **19 倍**，无改动时最高快 **39 倍**（基准为 10 个开源项目的 Dockerfile，且基础镜像已在机器上；从空机器开始约快 1.8 倍，未命中缓存的 `RUN` 步骤耗时与之前相近）。
+- Forge 暂时无法完成的构建会转交 BuildKit，并给出原因，例如上下文或 `ADD` 使用 git 地址的构建目前仍由 BuildKit 完成。
+
+### 切换构建器
+
+| 方式 | 说明 |
+| --- | --- |
+| `kiri builder use forge \| buildkit` | 长期切换，与 Settings → Builds 中的“Build with Forge”等价 |
+| `KIRI_NATIVE_BUILD=1` / `=0` | 在终端中为当前进程启用 / 禁用 Forge |
+| `kiri build --builder forge \| buildkit` | 仅对这一次构建生效 |
+
+优先级为 `--builder` → `KIRI_NATIVE_BUILD` → 设置项；`kiri builder` 可以查看当前由哪个构建器执行。早期版本中 Forge 被称为 `kiri`，这个名字在两个位置仍然可用。
+
+<Aside type="note">
+  Forge 的限制会在出错时明确指出：Dockerfile 先在无网络、无文件访问、最多 1 GiB 内存与 5 分钟的独立进程中读取并规划；单次构建最多 10,000 个 stage、100,000 条指令、512 次镜像查找、16 轮 ONBUILD 触发与 256 MiB 展开文本；最多 8 个 stage 同时构建，并行构建数等于引擎的 CPU 数（2 到 8，可用 `KIRI_NATIVE_BUILDS` 调整），其余排队等待。
+</Aside>
 
 ## 缓存与性能
 
-- BuildKit 使用构建缓存加速重复构建；缓存数据占用的空间可在窗口 Builds 视图或通过 Docker 命令管理（视版本支持）。
-- 在 Apple Silicon 上，较新版本支持通过 Rosetta 执行 `linux/amd64` 构建，以提升兼容性与速度。
+- BuildKit 使用构建缓存加速重复构建；Forge 复用本机已有镜像与产物，重复构建更快。
+- 缓存与构建器数据占用的空间可在窗口 Builds 视图或相应的 Docker 命令中查看与清理。
 
 ## 窗口中的构建视图
 
-- **Builds** 视图可查看构建历史、步骤与状态。
-- 镜像详情可查看层信息与相关操作（如漏洞扫描，视版本功能而定）。
+- **Builds** 视图可查看构建历史、步骤与状态，以及镜像层信息。
+- 窗口中的构建页面会显示该次构建的漏洞扫描结果。
+
+## 镜像扫描
+
+```bash
+kiri scan <image>
+```
+
+- 使用 Grype 查找镜像中的已知 CVE，macOS、Windows 与 Linux 均可用；窗口中镜像的 Security 页也会显示结果。
+- 数据不会离开你的机器：Grype 通过 Kiri 自身存储的 OCI layout 读取镜像；首次扫描会下载 Grype 及其数据库（约 230 MB，解压后约 3 GB），之后的扫描复用。
+- 每个镜像保留最近 20 次扫描结果，支持 `--history` 与 `--json`，漏洞描述可链接到对应公告。
+
+## 已知问题
+
+- **BuildKit 下 `docker build --add-host name:host-gateway` 会失败**，报 `host-gateway is not supported by the docker-container driver`：buildx 只对 Docker 的内置构建器接受 `host-gateway`。可以改用具体地址（Windows/Linux 用默认网桥网关，如 `172.18.0.1`；Mac 用 `198.19.248.254`），或设置 `DOCKER_BUILDKIT=0`，此时由 Kiri 自行映射 `host-gateway`。
+- **`docker build --platform linux/amd64,linux/arm64` 会失败**（`docker exporter does not currently support exporting manifest lists`）：每次构建只向 Kiri 载入一个平台。请分别用各自的 `--platform` 构建，或用 `-o type=oci,dest=image.tar` 输出 OCI 归档（Kiri 的 `docker load` 不读取 OCI 归档）。
+- **构建器无法访问镜像仓库时可能报 `not found`**：BuildKit 会先向 Kiri 的镜像加速服务请求，得到 404 后再从仓库解析，网络不通时就把加速服务的“not found”当作结果。可在默认网桥上用容器确认：`docker run --rm alpine nslookup registry-1.docker.io`。
 
 ## 常见问题
 

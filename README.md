@@ -20,12 +20,12 @@
 <p align="center">
 <a href="https://github.com/libracoder/kiri/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/libracoder/kiri?label=release&color=2f6feb"></a>
 <a href="https://github.com/libracoder/kiri/blob/main/LICENSE"><img alt="许可证：Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555"></a>
-<a href="#界面语言"><img alt="支持 38 种语言" src="https://img.shields.io/badge/languages-38-2ea043"></a>
+<a href="#界面语言"><img alt="支持 42 种语言" src="https://img.shields.io/badge/languages-42-2ea043"></a>
 </p>
 
 <p align="center">
 🇬🇧 🇮🇩 🇩🇪 🇪🇸 🇫🇷 🇮🇹 🇵🇱 🇧🇷 🇻🇳 🇹🇷 🇷🇺 🇸🇦 🇯🇵 🇰🇷 🇨🇳 🇹🇼<br>
-Kiri 支持 38 种语言。<a href="#界面语言">有你的语言吗？</a>
+Kiri 支持 42 种语言。<a href="#界面语言">有你的语言吗？</a>
 </p>
 
 <p align="center">
@@ -48,10 +48,11 @@ API，因此你现有的工具都能照常工作。
 - **快速**：通过 Docker API 启动并退出一个容器约需 2.5 ms，比 Docker Desktop 快约 80 倍。
 - **轻量**：虚拟机空闲 60 秒后休眠，守护进程常驻内存约 15 MB，唤醒约需 0.15 秒。
 - **兼容**：支持 `docker`、Compose、buildx、`docker login`，并可通过 Rosetta 运行 amd64 镜像。
+- **自带构建引擎**：Kiri Forge 随 Kiri 提供，`kiri build` 默认由它执行，重复构建比 BuildKit 快得多；`docker build` 仍走 BuildKit。
 - **本地域名**：`http://<name>.kiri.local`，并由 Kiri 自带的证书颁发机构提供 HTTPS。
 - **不止容器**：一条命令启动 Kubernetes 集群，还可创建 Linux 机器。
 - **原生窗口**：管理容器、镜像、卷和网络，并提供菜单栏入口。
-- **多语言**：支持 38 种语言，在 macOS、Windows 和 Linux 上均可使用。
+- **多语言**：支持 42 种语言，在 macOS、Windows 和 Linux 上均可使用。
 
 ### 界面语言
 
@@ -60,6 +61,7 @@ Kiri 的窗口和设置向导提供以下语言。它会跟随系统语言，你
 |  | 语言 |  | 语言 |  | 语言 |  | 语言 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 🇬🇧 | English | 🇳🇴 | Norsk bokmål | 🇧🇬 | Български | 🇮🇳 | తెలుగు |
+| 🇦🇿 | Azərbaycanca | 🇦🇲 | Հայերեն | 🇳🇵 | नेपाली | 🇺🇿 | Oʻzbekcha |
 | 🇮🇩 | Bahasa Indonesia | 🇵🇱 | Polski | 🇷🇺 | Русский | 🇹🇭 | ไทย |
 | 🇦🇩 | Català | 🇧🇷 | Português (Brasil) | 🇺🇦 | Українська | 🇱🇦 | ລາວ |
 | 🇨🇿 | Čeština | 🇷🇴 | Română | 🇰🇿 | Қазақша | 🇯🇵 | 日本語 |
@@ -76,7 +78,7 @@ Kiri 的窗口和设置向导提供以下语言。它会跟随系统语言，你
 
 | 平台 | 获取方式 |
 | --- | --- |
-| macOS 14+（Apple 芯片或 Intel） | 从 [runkiri.com/releases](https://runkiri.com/releases/) 下载 `.dmg` |
+| macOS 14+（Apple 芯片或 Intel） | 从 [runkiri.com/releases](https://runkiri.com/releases/) 下载 `.dmg`，或 `brew install --cask libracoder/kiri/kiri` |
 | Windows 10 和 11（x86-64 或 Arm，通过 WSL 2） | 从 [runkiri.com/releases](https://runkiri.com/releases/) 下载 `.msi` |
 | Linux（Ubuntu、Fedora 等） | 从 [runkiri.com/releases](https://runkiri.com/releases/) 下载 `.deb` 或 `.rpm` |
 
@@ -125,7 +127,7 @@ kiri UI ────┘
 
 ## 路线图
 
-下一步是内置构建器。Kiri 将实现 Docker 自己的构建接口，因此 buildx 可以像对 Docker Desktop 那样，用它的 docker driver 连接 Kiri。这将为 BuildKit 构建带来 `host-gateway` 支持，镜像也会直接载入 Kiri。
+内置构建器已经落地：0.3.0 起 Kiri Forge 随 Kiri 提供，`kiri build` 默认由它执行，`kfg` 也在 PATH 中。接下来是更多分享方式（Tailscale、Cloudflare Tunnel）与 Coolify 支持（0.4.0），每个版本的具体内容见上游 [ROADMAP.md](https://github.com/libracoder/kiri/blob/main/ROADMAP.md)。
 
 ## 贡献
 

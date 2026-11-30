@@ -10,13 +10,15 @@ Kiri 的图形界面提供多类设置（具体选项因平台与版本而异）
 ## 外观（Appearance）
 
 - **主题**：可在浅色/深色等模式间切换（部分版本支持跟随系统）。
-- **语言**：支持多语言界面（0.2.0 起提供 15 种语言），可在首次启动或设置中选择，界面文本跟随所选语言；来自 Docker 本身的部分状态文本可能仍为英文。
+- **语言**：界面支持 42 种语言（0.2.0 起提供多语言界面，0.2.1 增至 38 种，0.3.0 达到 42 种）。可在首次启动或设置中选择，界面文本跟随所选语言；阿拉伯语、波斯语与中库尔德语下整个窗口从右到左显示。来自 Docker 本身的部分状态文本可能仍为英文。
 - **文字大小**：可在视图菜单或设置中调整。
+- **关闭窗口**：可选择保持窗口隐藏（应用仍在菜单栏/托盘运行），或释放其页面内存直到再次打开。
 
 ## 资源（Resources）
 
 - 查看引擎/VM 的运行状态与资源使用情况。
 - 在 macOS 上可体现内存占用与休眠相关行为；在不同平台上展示项可能不同。
+- 可查看与调整 VM 的 CPU、内存、交换与磁盘大小（在 VM 下次启动时生效）。
 - 可能包含引擎开关（启动/停止）等控制（以实际版本为准）。
 
 ## 网络（Network）
@@ -33,10 +35,22 @@ Kiri 的图形界面提供多类设置（具体选项因平台与版本而异）
 
 ## 构建（Builds）
 
-- 选择普通 `docker build` 使用的构建器（Docker 或 Kiri），以便与其他引擎共存时控制构建去向。
-- 查看与清理构建缓存等（视版本）。
+- **Kiri Forge**：0.3.0 起可在 Settings → Builds 中勾选 “Build with Forge”，让 `kiri build` 使用 Kiri 自带的构建引擎（默认开启）；普通 `docker build` 仍由 BuildKit 执行。
+- **`docker build` 的构建器**：可用 `kiri build-with docker|kiri` 选择普通 `docker build` 使用其他引擎的 BuildKit 还是 Kiri 的，以便与其他引擎共存时控制构建去向。
+- 可查看与清理构建缓存等（视版本）。
 
 详见 [构建](/docker/builds/)。
+
+## 注册表（Registries）
+
+- 编辑 Kiri 自己的 `~/.kiri/daemon.json`：`insecure-registries`（自签名证书或纯 HTTP 的仓库）与 `registry-mirrors`（Docker Hub 的拉取加速）。
+- 修改无需重启即可生效；与 `kiri registry insecure|mirror add|remove` 编辑的是同一份文件。
+- Docker Hub 始终通过校验过的 HTTPS 直连；Docker Desktop 的 `daemon.json` 不会被读取或修改。
+
+## 存储（Storage）
+
+- 可在 Settings → Storage 中移动 Kiri 的数据目录。
+- 用 `kiri storage reclaim` 释放磁盘空间。
 
 ## Kubernetes
 
@@ -44,9 +58,9 @@ Kiri 的图形界面提供多类设置（具体选项因平台与版本而异）
 
 详见 [Kubernetes](/guide/kubernetes/)。
 
-## 导入（Import，macOS 等）
+## 导入（Import）
 
-- 从 Docker Desktop 或 OrbStack 导入镜像、卷与容器到 Kiri。
+- 从 Docker Desktop 或 OrbStack 导入镜像、卷与容器到 Kiri；Windows 上入口为 Settings → Import（0.2.2 起）。
 - 可按类型选择要导入的项目；已存在于 Kiri 的项目会标记为不可重复导入。
 
 详见 [从 Docker Desktop 迁移](/docker/migrate/)。

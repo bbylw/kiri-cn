@@ -38,7 +38,8 @@ DOCKER_HOST=unix://$HOME/.kiri/run/docker.sock docker ps
 ### 容器与 Docker 兼容
 
 - `kiri run ...`、`kiri ps`、`kiri logs`、`kiri exec`、`kiri compose ...` 等：与 Docker CLI 对应。
-- `kiri build-with docker|kiri`：设置普通 `docker build` 使用的构建器偏好（视平台/安装情况而定）。
+- `kiri build-with docker|kiri`：只决定普通 `docker build` 使用哪个引擎的 BuildKit。
+- `kiri build`、`kiri builder`：见下文“构建”一节。
 
 ### 分享（Share）
 
@@ -61,16 +62,51 @@ DOCKER_HOST=unix://$HOME/.kiri/run/docker.sock docker ps
 
 详见 [Linux 机器](/guide/machines/)。
 
-### USB（测试版，按平台）
+### USB
 
-- `kiri usb list|attach|detach`：查看与附加 USB 设备到 Kiri 环境。
+- `kiri usb list [--json]|attach DEVICE|detach DEVICE`：查看与附加 USB 设备到 Kiri 环境（0.2.0 起提供，0.3.0 起结束 Beta）。
 
 详见 [USB 设备](/features/usb/)。
+
+### 构建
+
+- `kiri builder [use forge|buildkit]`：查看或切换 `kiri build` 使用的构建器；0.3.0 起默认使用 Kiri Forge。
+- `kiri build [--builder forge|buildkit]`：构建镜像，或仅为这一次构建指定构建器。
+- `kiri build-with docker|kiri`：只决定普通 `docker build` 使用哪个引擎的 BuildKit，不影响 `kiri build`。
+
+详见 [构建](/docker/builds/)。
+
+### 镜像扫描与仓库
+
+- `kiri scan <image>`：用 Grype 扫描镜像中的已知 CVE，支持 `--history` 与 `--json`。
+- `kiri registry insecure|mirror add|remove`：编辑 `~/.kiri/daemon.json` 中的 `insecure-registries` 与 `registry-mirrors`，与 Settings → Registries 效果相同。
+
+### 存储
+
+- `kiri storage reclaim`：释放 Kiri 数据目录占用的磁盘空间；数据目录的位置可在 Settings → Storage 中移动。
+
+### 引擎
+
+- `kiri engine start|stop|restart|status [--json]`：控制与检查引擎，不会唤醒休眠中的虚拟机。
+- `kiri start`：与窗口中的 Start 一样，在一次 Stop 之后重新启动 Kiri。
+- `kiri doctor [--json]`：逐项检查 Kiri 在当前环境是否正常，并给出出问题时的下一步。
+
+### 域名
+
+- `kiri domains [--json]`：查看本地域名路由器使用的端口。
+- `kiri domains set --http 8080 --https 8443`、`kiri domains reset`：无需重启即可修改端口或恢复默认（80/443）。
 
 ### 诊断与更新
 
 - `kiri diag logs`、`kiri diag report`：查看日志与生成诊断报告。
-- `kiri setup ...`、`kiri update ...`、`kiri import ...` 等：部分命令为 macOS 特有（以实际版本为准）。
+- `kiri update [--check]`：安装最新版本；`--check` 只检查而不安装（Windows 的命令行自 0.2.1 起也支持）。
+- `kiri bench [--runs N] [--network none|bridge]`：在本机测量容器启动耗时。
+- `kiri ui`：打开窗口。
+- `kiri setup ...`、`kiri import ...` 等：部分命令为 macOS 特有（以实际版本为准）。
+
+<Aside type="note">
+  多数命令支持 <code>--json</code>，为脚本输出一行 JSON（与窗口拿到的数据一致）；<code>kiri registry</code> 与 <code>kiri share status</code> 也支持。
+</Aside>
 
 ## 在 CI 中使用
 

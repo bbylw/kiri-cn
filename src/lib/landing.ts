@@ -100,8 +100,8 @@ export const features: Feature[] = [
   },
   {
     icon: "ph:hammer",
-    title: "BuildKit 构建",
-    desc: "docker build 与 buildx 走 BuildKit，构建结果直接载入 Kiri 的镜像存储；空闲时构建组件可以停下来。",
+    title: "自带构建引擎",
+    desc: "Kiri Forge 随 Kiri 提供，kiri build 默认由它执行，重复构建快得多；docker build 仍走 BuildKit，可在设置中切换。",
     href: "/docker/builds/",
   },
   {
@@ -145,13 +145,14 @@ export const features: Feature[] = [
   },
 ];
 
-/** The window and the setup wizard ship in these 38 languages. */
+/** The window and the setup wizard ship in these 42 languages. */
 export const languages = [
   "简体中文",
   "繁體中文",
   "日本語",
   "한국어",
   "English",
+  "Azərbaycanca",
   "Bahasa Indonesia",
   "Català",
   "Čeština",
@@ -171,14 +172,17 @@ export const languages = [
   "Türkçe",
   "Tiếng Việt",
   "Ελληνικά",
+  "Հայերեն",
   "Български",
   "Русский",
   "Українська",
   "Қазақша",
+  "Oʻzbekcha",
   "العربية",
   "فارسی",
   "کوردیی ناوەندی",
   "हिन्दी",
+  "नेपाली",
   "తెలుగు",
   "தமிழ்",
   "বাংলা",

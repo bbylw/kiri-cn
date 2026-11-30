@@ -12,13 +12,17 @@ Kiri 支持 macOS、Windows 和 Linux。所有官方下载文件见 [下载页�
 
 | 平台 | 获取方式 | 说明 |
 | --- | --- | --- |
-| macOS 14+（Apple silicon / Intel） | `.dmg` 或安装脚本 | `Kiri.app`，包含引擎、图形界面、菜单栏和 Docker 工具；支持自动更新 |
+| macOS 14+（Apple silicon / Intel） | `.dmg`、Homebrew 或安装脚本 | `Kiri.app`，包含引擎、图形界面、菜单栏和 Docker 工具；支持自动更新 |
 | Linux（x86-64 / ARM，systemd） | `.deb` / `.rpm` 或安装脚本 | 以 systemd 服务运行；`kiri` 包含 Docker 工具，`kiri-lite` 仅引擎 |
 | Windows 10/11（x64 / ARM） | `.msi` | Beta：引擎运行在 WSL2 中，提供图形界面与 `kiri` Docker context |
 
 ## macOS
 
-1. 从 [下载页面](https://runkiri.com/download/) 下载对应芯片的 `.dmg`，将 **Kiri** 拖入 **Applications**。
+1. 从 [下载页面](https://runkiri.com/download/) 下载对应芯片的 `.dmg`，将 **Kiri** 拖入 **Applications**；也可以使用 Homebrew（0.2.2 起）：
+
+```bash
+brew install --cask libracoder/kiri/kiri
+```
 2. 打开 Kiri，首次启动会自动完成环境设置（创建 Docker context、配置命令行工具等）。
 3. 根据提示选择容器访问方式（`localhost` 或 `.kiri.local`）。
 4. 打开新终端并运行：

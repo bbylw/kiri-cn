@@ -58,9 +58,10 @@ Kiri 运行 Linux 容器所依赖的组件更少：宿主机上的一个守护�
 - 容器文件系统位于 VM 的 ext4 磁盘中，并通过 FUSE/VirtioFS 等机制向宿主机暴露视图（如 macOS 的 `~/Kiri`）。
 - 绑定挂载将宿主机目录映射进容器；命名卷由 Kiri 管理并持久化。
 
-## 构建（BuildKit）
+## 构建（BuildKit 与 Forge）
 
 - `docker build` / `docker buildx build` 使用 BuildKit；Kiri 以容器方式按需管理 BuildKit 实例。
+- 0.3.0 起 Kiri 自带构建引擎 **Kiri Forge**（`kiri build` 默认使用，`kfg` 也在 PATH 中），构建直接在 Kiri 引擎内完成；Forge 暂时无法处理的构建会转交 BuildKit。详见 [构建](/docker/builds/)。
 - 构建结果可加载回 Kiri 的镜像存储；空闲时构建组件可停止以节省资源。
 
 ## macOS 应用

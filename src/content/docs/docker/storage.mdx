@@ -52,6 +52,7 @@ docker run --rm --tmpfs /tmp:rw,size=64m alpine sh -c 'mount | grep /tmp'
 ## 数据位置与清理
 
 - 卷与镜像数据存储在 Kiri 的数据目录中；删除容器不会自动删除命名卷（除非使用相应清理选项）。
+- 0.3.0 起可在 **Settings → Storage** 中移动数据目录，并用 `kiri storage reclaim` 释放磁盘空间。
 - 使用 `docker system df`、`docker volume prune` 等命令管理磁盘占用。
 - 卸载/重置 Kiri 时请注意数据目录的保留与删除策略（见各平台安装文档）。
 

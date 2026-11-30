@@ -7,6 +7,99 @@ description: Kiri 各版本的重要变更，按时间从新到旧整理。
 
 本文整理 Kiri 各发布版本的主要变化（基于官方 What’s new 页面内容翻译与汇总）。最新版本与详细说明请以 [官方网站](https://runkiri.com/releases/) 与 [What’s new](https://docs.runkiri.com/whats-new) 为准。
 
+## Kiri 0.3.0（2026-11-30）
+
+### 重点：Kiri Forge 内置构建引擎
+- Kiri 自研的构建引擎随 Kiri 一起提供，`kiri build` 默认由它执行，`kfg` 也会加入 PATH；普通 `docker build` 仍走 BuildKit，可在 **Settings → Builds** 中切换。
+- 相比 BuildKit：首次构建最高快 **23 倍**，改动一个文件后最高快 **19 倍**，无改动时最高快 **39 倍**（基准为 10 个开源项目的 Dockerfile，且基础镜像已在机器上；从空机器开始约快 1.8 倍，未命中缓存的 `RUN` 步骤耗时与之前相近）。
+- 试用：`kiri build .`；详情见 [runkiri.com/forge](https://runkiri.com/forge/)。
+
+### 新增
+- **可控的存储**：可在 Settings → Storage 中移动 Kiri 的数据目录，并用 `kiri storage reclaim` 释放磁盘空间。
+- **新命令**：`kiri doctor` 检查安装、`kiri engine` 控制引擎、`kiri scan` 扫描镜像、`kiri registry` 设置镜像加速与私有仓库。
+- **Compose 与 USB 结束 Beta**，随附 Docker Compose v5.8.0，Linux 增加托盘图标，界面支持 42 种语言。
+
+### 变更
+- **检查你的 Compose 文件**：自定义网桥名称现在会被拒绝，请移除 `com.docker.network.bridge.name`，否则网络不会被创建。
+- **Linux**：Kiri 把规则加入 Docker 的 `DOCKER-USER` 链、`FORWARD` 与 firewalld，并在引擎停止时移除。
+- **Windows**：安装此更新会停止重启策略为 `no` 的运行中容器，之后需要重新启动它们。
+- 其他变更（镜像目录时间、`--cpu-shares`、API 返回、`kiri update`）见完整发布说明。
+
+### 修复与改进
+- 共 51 项修复。最需要注意的是：带标签过滤的 `prune` 过去会删除不含该标签的镜像与卷，现在不会了。
+
+### 安全
+- **镜像**：层与配置不匹配的镜像会被拒绝。
+- **隔离**：容器无法再通过挂载或卷选项访问虚拟机的数据盘，`--internal` 网络由防火墙与 DNS 隔断。
+- **Windows**：自更新会校验安装包的数字签名。
+
+## Kiri 0.2.2（2026-11-19）
+
+### 安全
+本版本修复了多个安全问题，多数为私下报告。建议尽快更新，详情见仓库 Security 标签页的公告。
+- **镜像不再能访问你未共享的 Mac 文件**：Linux 虚拟机现在只获得 `/Users`、`/Volumes` 与 `/private`（与 Docker Desktop 的默认共享一致），来自镜像的挂载设置会被更严格地检查。
+- 容器的工作目录始终留在容器内，Kiri 为缺失目录补建时也一样。
+- 新卷的填充过程不再跟随卷内链接，共享该卷的容器无法把复制目标指向别处。
+- 容器发出的畸形 DNS 查询不再能使引擎停止。
+- **Mac**：容器无法再通过域名路由（`*.kiri.localhost`）访问其他容器，其“未找到”页面只在请求来自本机名称时列出运行中的容器。
+- seccomp 配置会被应用，默认过滤器与 Docker 一致。
+- **Linux 与 WSL**：在 6.3 之前的内核上，容器也会被防火墙保护并能访问互联网。
+- `--init` 容器的第一个进程不再持有引擎打开的文件。
+
+### 新增
+- **Compose 在窗口中有独立分区。**
+- **使用 Homebrew 安装**：`brew install --cask libracoder/kiri/kiri`。
+- **窗口中的每个菜单都可搜索**：输入即可过滤字体等长列表，支持方向键、Enter 与 Escape。
+- **Windows：Settings → Import** 可从 Docker Desktop 迁移镜像、卷与容器。
+- **容器内可用 loop 设备**（`losetup`、磁盘镜像）。
+- **在 Finder 中查看容器文件时显示卷与 bind mount。**
+
+### 修复与改进
+- **Compose 5.7 及更高版本可重新附加**：`docker compose up` 与 `docker compose logs -f` 有输出。
+- **Testcontainers for .NET、MongoDB 与 LocalStack 可以启动**：Kiri 会按客户端要求关闭连接，按 Docker 的方式应答 `exec` 与 `attach`，只把容器接入它自己的网络，并保证启动后立即复制进去的文件已存在。
+- `docker exec` 在启动后立即执行时能找到镜像里的用户；填充新卷的启动不再阻塞其他容器。
+- **Mac 上的保存能到达容器内的文件监视器**，bind mount 目录中的热重载可用。
+- VM 崩溃后 `always` 与 `unless-stopped` 容器会恢复；每次更新后 Kiri 会用新版本重启。
+- 已发布的 TCP 连接无论空闲多久都保持打开。
+- 同时拉取多个镜像不再损坏镜像列表，已损坏的会被修复；容器列表损坏不再让容器丢失日志、文件或卷。
+- 命名管道或永不停止写入的程序不再拖住引擎。
+- 含指向绝对符号链接的硬链接的镜像可以解包（如 Supabase 的 PostgreSQL 镜像）。
+- **k3d 能找到它的节点**：名称过滤按 Docker 的语义作为正则表达式。
+- 镜像列表按最新在前；非 root 与只读容器缺失的工作目录会被创建。
+- `tmpfs` 卷保留属主与权限。
+- **镜像更新检查工具（Watchtower、Arcane）可用**：Kiri 应答 `GET /distribution/{name}/json`。
+- `docker inspect` 报告容器的端口绑定与暴露端口。
+- 含编码字符的镜像名可解析（如 `mongodb%2Fmongodb-atlas-local`）。
+- `docker cp` 不再重复挂载容器根目录；在开启 overlayfs index 的内核上（Arch、CachyOS）容器可正常启动与 commit。
+- 信号只送达运行中的进程；启动失败不会留下 DNS 名称。
+- **导入**会带来卷、共享网络的容器与固定 digest 的镜像，跳过使用中的卷，并在 OrbStack 或 Docker Desktop 未运行时明确提示。
+- **Windows**：WSL 重启后 Docker 可再次工作；登录时启动 Kiri 不再撤销一次 Stop；窗口无论页面大小都能打开。
+- **Mac**：窗口文本框中的 ⌘C、⌘V、⌘X、⌘A、⌘Z 可用；切换主题后红绿灯按钮仍留在标题栏；从 Finder 打开 Kiri 时，即使某个 shell 配置指向不存在的文件也不会静默退出。
+- **Mac**：首次启动中失败的步骤不再关闭 Kiri，而是带着错误与“重试”停留在设置清单中，窗口在此期间仍可使用。
+- **Linux**：引擎重启会清理 cgroup 已被 systemd 移除的容器。
+
+## Kiri 0.2.1（2026-11-15）
+
+### 新增
+- **Testcontainers**：对 Kiri 的用法与对 Docker 相同——版本检查通过、Ryuk 正常清理、MySQL 等数据库能够就绪；`docker version` 中 Kiri 组件显示 Kiri 自身的版本。
+- **从 GitHub 与 Amazon ECR 拉取镜像**，通过各自页面的方式登录。
+- **可选择并复制容器的日志。**
+- **掉线后又回来的 USB 设备会被重新附加**；Kiri 正在等待的设备在窗口与 `kiri usb ls` 中显示为等待，Stop waiting 可以放弃等待。
+
+### 修复与改进
+- **Start 与 Stop 不再竞争**：启动后立刻停止会停掉所有容器，容器很多时 Stop 只需几秒而不是一分多钟。
+- **`unless-stopped` 与 `always` 容器在 Kiri 停止并再次启动后恢复。**
+- **无法运行的命令按 Docker 的方式退出**：126、127 或 255，并给出 Docker 的消息。
+- **Mac：bind mount 中的 `/etc` 路径可用**；链接的文件夹跟随其目标，即使把链接改到别处再重启也正确。
+- **把容器从它的网络断开可按任意顺序进行**，之后网络可以删除。
+- **Stop 优先于待处理的 restart**，Docker 只在容器真正停止后才得知它已停止。
+- **Linux 的 VM 卡片显示引擎的真实状态**，并在各种语言下都适配侧边栏。
+- **在设置中选择语言会一次性改变整个窗口。**
+- **“端口已被占用”会指出占用端口的程序。**
+- **Linux：停止引擎会移除其网桥与防火墙规则。**
+- **终端保持你给定的大小**，PATH 中的 `kiri` 能找到虚拟机的内核。
+- **Kiri 支持 38 种界面语言**，新增第一个从右到左的语言阿拉伯语与第一个埃塞俄比亚语言阿姆哈拉语；可在首次启动或 Settings › Appearance 中从可搜索的简短列表里选择。
+
 ## Kiri 0.2.0（2026-11-10）
 
 ### 新增

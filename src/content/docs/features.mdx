@@ -12,8 +12,10 @@ Kiri 的目标是提供与 Docker 工具链兼容、且更轻快的本地容器�
 
 - **容器**：支持 `run`、`exec`、`logs`、`attach`、`stop`、`restart`、`pause`、`stats`、`cp` 等常用命令；支持资源限制与常见安全选项。
 - **镜像**：支持 `pull` / `push` / `save` / `load` / `search` 等；可使用 `docker login` 凭据；支持 `--platform`。
-- **构建**：支持 `docker build` 与 `buildx build`（通过 BuildKit）。
-- **Compose**：支持 `up`、`down`、`ps`、`logs`、`exec` 等常用工作流。
+- **构建**：支持 `docker build` 与 `buildx build`（通过 BuildKit）；0.3.0 起还内置 Kiri 自研的构建引擎 **Kiri Forge**，`kiri build` 默认由它执行，普通 `docker build` 仍走 BuildKit。
+- **镜像扫描**：`kiri scan <image>` 用 Grype 查找已知 CVE，窗口中也会展示扫描结果，数据不离开本机。
+- **Compose**：支持 `up`、`down`、`ps`、`logs`、`exec` 等常用工作流，0.3.0 起结束 Beta。
+- **Testcontainers**：对 Kiri 的用法与对 Docker 相同。
 - **存储**：支持命名卷、匿名卷、绑定挂载（bind mount）、`tmpfs` 等。
 
 <Aside type="tip">
@@ -52,7 +54,7 @@ kiri share <container-or-port>
 ## 图形界面与平台支持
 
 - **原生应用**：管理容器、镜像、卷、网络、构建与 Compose 项目；查看实时日志、终端与文件。
-- **跨平台**：支持 macOS（Apple silicon / Intel）、Windows（Beta，通过 WSL2）与 Linux（systemd）。
+- **跨平台**：支持 macOS（Apple silicon / Intel）、Windows（Beta，通过 WSL2）与 Linux（systemd）；界面支持 42 种语言。
 - **迁移辅助**：可从 OrbStack 或 Docker Desktop 导入镜像、卷与容器（`kiri import`，按平台支持情况而定）。
 
 ## 参考
